@@ -1,0 +1,18 @@
+﻿# Usar la imagen oficial de .NET 8 para compilar
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /app
+
+# Copiar el código y publicarlo
+COPY . ./
+RUN dotnet publish -c Release -o out
+
+# Usar la imagen ligera para correr la app
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /app/out .
+
+# Configurar el puerto para Render
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+
+ENTRYPOINT ["dotnet", "WebApplication1.dll"]
